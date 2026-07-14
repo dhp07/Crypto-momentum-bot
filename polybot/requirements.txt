@@ -1,0 +1,10 @@
+# polybot — minimal dependencies for the Polymarket bot.
+# (The repo-root requirements.txt is a superset; these are all it needs to run.)
+
+# HTTP client for the Gamma + CLOB public APIs
+httpx==0.28.1
+
+# Config validation and loading
+pydantic==2.10.4
+pyyaml==6.0.2
+python-dotenv==1.0.1

@@ -69,6 +69,25 @@ python scripts/run_paper.py
 python scripts/run_live.py
 ```
 
+## Also in this repo: `polybot` (Polymarket bot)
+
+Alongside this crypto bot, the repo contains **`polybot/`** — a prediction-market
+trading bot for [Polymarket](https://polymarket.com). It trades binary outcome
+tokens (YES/NO shares that pay $1 or $0 at resolution) and its headline strategy
+is **complement arbitrage**: when a market's YES and NO best asks sum to less than
+$1, buying both locks a risk-free profit regardless of the outcome.
+
+It's a self-contained package built to the same standard as this bot (Decimal
+math, pydantic config, per-module self-tests). Quick start:
+
+```bash
+pip install -r polybot/requirements.txt
+python3 -m polybot.cli selftest   # verify everything offline
+python3 -m polybot.cli scan       # find live opportunities (read-only)
+```
+
+See [`polybot/README.md`](polybot/README.md) for the full write-up.
+
 ## Safety notes
 
 - The bot has a daily kill switch at -9% of capital. When triggered, the bot stops and requires manual restart.

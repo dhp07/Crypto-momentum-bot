@@ -1,0 +1,114 @@
+# Polymarket Bot Parameters
+#
+# Controls bot behavior without touching code. Edit and restart to apply.
+# Secrets (wallet keys, bankroll, mode) come from the environment, not this file.
+
+# ============================================================
+# Trading universe — which markets to consider each cycle
+# ============================================================
+universe:
+  # Cap how many markets we pull and evaluate per scan (keeps cycles fast).
+  max_markets: 100
+
+  # Only look at markets deep/active enough to actually trade into.
+  min_liquidity_usd: 5000
+  min_volume_usd: 20000
+
+  # Complement arbitrage needs exactly two outcomes (YES/NO).
+  only_binary: true
+
+  # Optional keyword filter on the market question. Empty = all markets.
+  # e.g. ["election", "fed", "bitcoin"]
+  keywords: []
+
+# ============================================================
+# Strategies
+# ============================================================
+strategy:
+  # ---- Complement arbitrage (primary, risk-free edge) ----
+  # In a binary market YES + NO must pay exactly $1. If the two best ASKS sum to
+  # less than $1, buying one share of each locks a guaranteed profit at
+  # resolution regardless of the outcome. This is the flagship Polymarket edge.
+  arbitrage:
+    enabled: true
+
+    # Minimum locked profit per $1 pair, AFTER the fee buffer, to bother acting.
+    # 0.015 => require at least 1.5 cents of edge per pair.
+    min_edge: 0.015
+
+    # Slack subtracted from the raw edge to cover fees + slippage crossing spreads.
+    fee_buffer: 0.005
+
+    # Require at least this many shares resting on each leg's ask before sizing in.
+    min_leg_depth_shares: 50
+
+  # ---- Directional momentum (secondary, off by default) ----
+  # Buys an outcome whose implied probability has trended up over recent
+  # snapshots — the prediction-market cousin of the crypto bot's breakout.
+  # Directional risk is real; leave disabled until validated on paper.
+  momentum:
+    enabled: false
+    lookback_snapshots: 6        # how many recent mid snapshots define the trend
+    min_move: 0.05               # require +5 probability points over the window
+    max_entry_price: 0.85        # don't chase near $1 (little upside left)
+    min_entry_price: 0.15        # don't buy longshots (thin, resolution-risk heavy)
+
+# ============================================================
+# Position sizing
+# ============================================================
+sizing:
+  # Dollars per opened plan, as a fraction of bankroll. 0.05 => $50 on a $1,000 roll.
+  bankroll_fraction: 0.05
+
+  # Most plans held at once.
+  max_concurrent_positions: 5
+
+  # Skip plans that can't be sized to at least this many dollars.
+  min_order_usd: 10.0
+
+  # Never deploy more than this into a single plan, regardless of bankroll.
+  max_order_usd: 200.0
+
+# ============================================================
+# Risk management — circuit breakers
+# ============================================================
+risk:
+  # Halt new entries if the day's realized loss exceeds this fraction of bankroll.
+  daily_loss_kill_switch: 0.10   # -10%
+
+  # Never let open plans' cost exceed this fraction of bankroll in aggregate.
+  max_total_exposure: 0.60       # 60%
+
+  # Pause after this many losing settlements in a row (manual review).
+  consecutive_loss_limit: 5
+
+  # Breakers require manual restart to clear.
+  auto_reset_enabled: false
+
+# ============================================================
+# Execution behavior (paper realism)
+# ============================================================
+execution:
+  # Modeled adverse fill vs. the quoted limit, in cents per share.
+  # 0.005 => half a cent of slippage per share on each fill.
+  assumed_slippage_cents: 0.005
+
+  # Polymarket currently charges no trading fee; kept for realism and headroom.
+  fee_bps: 0
+
+# ============================================================
+# Operational mode (documentation only — set via POLYBOT_MODE env var)
+# ============================================================
+mode:
+  allowed_modes:
+    - scan    # read-only: find and print opportunities, place nothing
+    - paper   # simulate fills against live books, no real money
+    - live    # real orders (requires funded wallet + CLOB API keys)
+
+# ============================================================
+# Logging
+# ============================================================
+logging:
+  log_all_plans: true
+  log_rejections: true
+  log_fills: true
